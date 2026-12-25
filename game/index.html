@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIMBA PURBA — You Are the T-Rex</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2351443A'/%3E%3Cpath d='M6 22 Q16 6 27 14 L19 17 L22 24 L14 20 L10 26 Z' fill='%23FFC783'/%3E%3C/svg%3E">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#51443A;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+  #game{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #vig{position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 55%,rgba(24,17,10,.46) 100%),
+      linear-gradient(180deg,rgba(38,52,58,.16),transparent 26%,transparent 74%,rgba(43,30,16,.3))}
+  #grade{position:fixed;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.3;
+    background:linear-gradient(165deg,rgba(255,190,116,.55),rgba(120,140,140,.25) 55%,rgba(64,84,88,.5))}
+  .shadowed{text-shadow:0 1px 3px rgba(20,14,8,.9),0 2px 14px rgba(20,14,8,.65)}
+  #hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;color:#f6efe2}
+  #hud.on{opacity:1}
+  #quest{position:absolute;top:16px;left:18px;max-width:300px}
+  #quest .tag{font-size:9px;letter-spacing:.34em;color:#FFC783;font-weight:800}
+  #quest h1{font-family:Georgia,serif;margin:2px 0 1px;font-size:16px;letter-spacing:.03em;line-height:1.15;font-weight:800}
+  #quest p{margin:0;font-size:11.5px;color:#efe6d4;line-height:1.4}
+  #quest .pay{margin-top:4px;font-size:12px;color:#FFC783;font-weight:800}
+  #cargo{display:flex;gap:14px;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.08em}
+  #cargo span{opacity:.45}#cargo span.got{opacity:1;color:#FFC783}
+  #wallet{position:absolute;top:16px;right:18px;text-align:right}
+  #wallet .tag{font-size:9px;letter-spacing:.32em;color:#FFC783;font-weight:800}
+  #wallet .amt{font-size:20px;font-weight:900;letter-spacing:.02em;line-height:1.1}
+  #wallet .sub{font-size:10.5px;color:#efe6d4}
+  #compass{position:absolute;top:16px;left:50%;transform:translateX(-50%);
+    font-size:10px;font-weight:800;letter-spacing:.3em;white-space:nowrap;color:#e8dcc4}
+  #compass b{color:#FFC783}
+  #gauges{position:absolute;left:18px;bottom:18px}
+  #gSpd{font-size:20px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  #gSpd small{font-size:9px;letter-spacing:.24em;color:#FFC783;font-weight:800}
+  #gHero{font-size:10px;letter-spacing:.3em;color:#FFC783;font-weight:800;margin-top:5px}
+  #stwrap{width:150px;height:2px;background:rgba(246,239,226,.28);margin-top:5px}
+  #stfill{height:100%;width:100%;background:#FFC783}
+  #minimap{position:absolute;right:16px;bottom:16px;opacity:.92}
+  #minimap canvas{display:block;border-radius:50%;
+    box-shadow:0 2px 16px rgba(20,14,8,.55),inset 0 0 0 1px rgba(255,199,131,.35)}
+  #prompt{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);
+    font-size:13px;font-weight:800;letter-spacing:.14em;color:#fff;opacity:0;transition:opacity .25s}
+  #prompt b{color:#FFC783}
+  #prompt.on{opacity:1}
+  #hint{opacity:.55;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+    font-size:10.5px;letter-spacing:.1em;white-space:nowrap;color:#efe6d4}
+  #hint b{color:#FFC783}
+  #toast{position:absolute;top:20%;left:50%;transform:translate(-50%,-50%);
+    text-align:center;opacity:0;transition:opacity .35s}
+  #toast.show{opacity:1}
+  #toast .big{font-size:27px;font-weight:900;letter-spacing:.04em;color:#fff}
+  #toast .small{font-size:12.5px;color:#FFC783;margin-top:2px;font-weight:700}
+  #cover{position:fixed;inset:0;pointer-events:none;color:#fff}
+  #cover .block{position:absolute;top:20px;left:24px}
+  #cover .kick{font-size:9px;letter-spacing:.5em;color:#FFC783;font-weight:800}
+  #cover h1{font-family:Georgia,"Times New Roman",serif;margin:5px 0 0;font-size:min(3.7vw,38px);line-height:.98;font-weight:900;
+    letter-spacing:.06em;text-shadow:0 3px 22px rgba(20,14,8,.75)}
+  #cover h1 span{color:#FFC783}
+  #cover .sub{margin-top:5px;font-size:9.5px;letter-spacing:.32em;font-weight:700;color:#f6efe2}
+  #cover .cta{position:absolute;left:30px;bottom:34px;font-size:13px;font-weight:900;
+    letter-spacing:.26em;color:#FFC783;animation:pulse 1.8s ease-in-out infinite}
+  #cover .keys{position:absolute;left:30px;bottom:14px;font-size:10px;
+    letter-spacing:.16em;color:#efe6d4}
+  @keyframes pulse{50%{opacity:.55}}
+  #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="RIMBA PURBA: play a giant T-rex on an amber floodplain, collect DNA eggs, deliver them nest to nest, roar and charge raptors"></canvas>
+<div id="vig"></div>
+<div id="grade"></div>
+<div id="hud">
+  <div id="quest" class="shadowed"><div class="tag">DNA EGG DELIVERY</div><h1 id="qTitle">—</h1><p id="qBody">—</p>
+    <div id="cargo"><span id="pip0">EGGS 0/3</span><span id="pip1">DNA 0/2</span></div>
+    <div class="pay" id="qPay"></div></div>
+  <div id="compass" class="shadowed"><span id="compassIn">WEST&nbsp;&nbsp;·&nbsp;&nbsp;<b>NORTH</b>&nbsp;&nbsp;·&nbsp;&nbsp;EAST</span></div>
+  <div id="wallet" class="shadowed"><div class="tag">AMBER POINTS</div><div class="amt" id="wAmt">240 Amber</div><div class="sub" id="wSub">0 deliveries</div></div>
+  <div id="gauges" class="shadowed">
+    <div id="gSpd">0 <small>KM/H</small></div>
+    <div id="gHero">T-REX</div>
+    <div id="stwrap"><div id="stfill"></div></div>
+  </div>
+  <div id="minimap"><canvas id="map" width="104" height="104" style="width:104px;height:104px"></canvas></div>
+  <div id="prompt" class="shadowed"></div>
+  <div id="hint" class="shadowed"><b>WASD</b> · <b>Shift</b> run · <b>Space</b> roar · <b>F</b> charge · <b>1/2</b> hero · <b>E</b> collect</div>
+  <div id="toast" class="shadowed"><div class="big" id="tBig"></div><div class="small" id="tSmall"></div></div>
+</div>
+<div id="cover">
+  <div class="block shadowed">
+    <div class="kick">THE AMBER FLOODPLAIN</div>
+    <h1>RIMBA <span>PURBA</span></h1>
+    <div class="sub">YOU ARE THE T-REX · DELIVER THE DNA EGGS</div>
+  </div>
+  <div class="cta shadowed">PRESS ENTER TO BE THE T-REX</div>
+  <div class="keys shadowed">WASD · SHIFT RUN · SPACE ROAR · E COLLECT</div>
+</div>
+<div id="status" role="status"></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
